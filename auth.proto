@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package grpc;
+option go_package = "./auth";
+
+service AuthService {
+  rpc CheckUserAuth (CheckUserRequest) returns (CheckUserReply);
+  rpc Login (LoginRequest) returns (LoginReply);
+  rpc RegisterUserAuth (RegisterUserAuthRequest) returns (RegisterUserAuthReply);
+  rpc UpdateAuth(RefreshAuthRequest) returns (RefreshAuthReply);
+}
+
+message CheckUserRequest {
+  string fqdn = 1;
+}
+
+message CheckUserReply {
+  bool status = 1;
+}
+
+message LoginRequest {
+  string fqdn = 1;
+  string password = 2;
+}
+
+message LoginReply {
+  string access_token = 1;
+  string refresh_token = 2;
+  string scope = 3;
+  string sessionId =4;
+}
+
+message RegisterUserAuthRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message RegisterUserAuthReply {
+  bool status = 1;
+}
+
+message RefreshAuthRequest {
+  string sessionID = 1;
+}
+
+message RefreshAuthReply {
+  string access_token = 1;
+}
