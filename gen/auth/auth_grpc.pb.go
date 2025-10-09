@@ -23,6 +23,7 @@ const (
 	AuthService_Login_FullMethodName            = "/grpc.AuthService/Login"
 	AuthService_RegisterUserAuth_FullMethodName = "/grpc.AuthService/RegisterUserAuth"
 	AuthService_UpdateAuth_FullMethodName       = "/grpc.AuthService/UpdateAuth"
+	AuthService_ValidateAuth_FullMethodName     = "/grpc.AuthService/ValidateAuth"
 )
 
 // AuthServiceClient is the client API for AuthService service.
@@ -33,6 +34,7 @@ type AuthServiceClient interface {
 	Login(ctx context.Context, in *LoginRequest, opts ...grpc.CallOption) (*LoginReply, error)
 	RegisterUserAuth(ctx context.Context, in *RegisterUserAuthRequest, opts ...grpc.CallOption) (*RegisterUserAuthReply, error)
 	UpdateAuth(ctx context.Context, in *RefreshAuthRequest, opts ...grpc.CallOption) (*RefreshAuthReply, error)
+	ValidateAuth(ctx context.Context, in *ValidateAuthRequest, opts ...grpc.CallOption) (*ValidateAuthReply, error)
 }
 
 type authServiceClient struct {
@@ -83,6 +85,16 @@ func (c *authServiceClient) UpdateAuth(ctx context.Context, in *RefreshAuthReque
 	return out, nil
 }
 
+func (c *authServiceClient) ValidateAuth(ctx context.Context, in *ValidateAuthRequest, opts ...grpc.CallOption) (*ValidateAuthReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ValidateAuthReply)
+	err := c.cc.Invoke(ctx, AuthService_ValidateAuth_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // AuthServiceServer is the server API for AuthService service.
 // All implementations must embed UnimplementedAuthServiceServer
 // for forward compatibility.
@@ -91,6 +103,7 @@ type AuthServiceServer interface {
 	Login(context.Context, *LoginRequest) (*LoginReply, error)
 	RegisterUserAuth(context.Context, *RegisterUserAuthRequest) (*RegisterUserAuthReply, error)
 	UpdateAuth(context.Context, *RefreshAuthRequest) (*RefreshAuthReply, error)
+	ValidateAuth(context.Context, *ValidateAuthRequest) (*ValidateAuthReply, error)
 	mustEmbedUnimplementedAuthServiceServer()
 }
 
@@ -112,6 +125,9 @@ func (UnimplementedAuthServiceServer) RegisterUserAuth(context.Context, *Registe
 }
 func (UnimplementedAuthServiceServer) UpdateAuth(context.Context, *RefreshAuthRequest) (*RefreshAuthReply, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method UpdateAuth not implemented")
+}
+func (UnimplementedAuthServiceServer) ValidateAuth(context.Context, *ValidateAuthRequest) (*ValidateAuthReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ValidateAuth not implemented")
 }
 func (UnimplementedAuthServiceServer) mustEmbedUnimplementedAuthServiceServer() {}
 func (UnimplementedAuthServiceServer) testEmbeddedByValue()                     {}
@@ -206,6 +222,24 @@ func _AuthService_UpdateAuth_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
+func _AuthService_ValidateAuth_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ValidateAuthRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(AuthServiceServer).ValidateAuth(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: AuthService_ValidateAuth_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(AuthServiceServer).ValidateAuth(ctx, req.(*ValidateAuthRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // AuthService_ServiceDesc is the grpc.ServiceDesc for AuthService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -228,6 +262,10 @@ var AuthService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateAuth",
 			Handler:    _AuthService_UpdateAuth_Handler,
+		},
+		{
+			MethodName: "ValidateAuth",
+			Handler:    _AuthService_ValidateAuth_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

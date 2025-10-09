@@ -8,6 +8,15 @@ service AuthService {
   rpc Login (LoginRequest) returns (LoginReply);
   rpc RegisterUserAuth (RegisterUserAuthRequest) returns (RegisterUserAuthReply);
   rpc UpdateAuth(RefreshAuthRequest) returns (RefreshAuthReply);
+  rpc ValidateAuth(ValidateAuthRequest) returns (ValidateAuthReply);
+}
+message ValidateAuthRequest {
+  string sessionId = 1;
+  string access_token = 2;
+}
+
+message ValidateAuthReply {
+  bool status = 1;
 }
 
 message CheckUserRequest {
